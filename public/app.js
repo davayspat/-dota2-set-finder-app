@@ -50,9 +50,11 @@ function renderSets(data) {
       </tr>`;
   } else {
     rows.innerHTML = sets.map(set => {
-      const image = set.image
-        ? `<img class="set-image" src="${escapeHTML(set.image)}" alt="" loading="lazy">`
-        : '<span>Нет фото</span>';
+      const images = (set.itemImages || (set.image ? [set.image] : []))
+  .slice(0, 8)
+  .map((url, index) => `<img class="set-image" src="${escapeHTML(url)}" alt="Предмет ${index + 1}" loading="lazy" onerror="this.style.display='none'">`)
+  .join('');
+const image = images || '<span>Нет изображений</span>';
 
       const owned = (set.ownedItems || [])
         .map(item => escapeHTML(item))
