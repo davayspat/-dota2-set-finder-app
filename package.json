@@ -1,0 +1,13 @@
+{
+  "name": "dota2-set-finder",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "catalog:update": "node --max-old-space-size=4096 scripts/refresh-catalog.js",
+    "check": "node --check server.js && node --check scripts/refresh-catalog.js && node --check public/app.js"
+  },
+  "engines": { "node": ">=20" }
+}
