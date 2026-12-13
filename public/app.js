@@ -52,7 +52,7 @@ function renderSets(data) {
     rows.innerHTML = sets.map(set => {
       const images = (set.itemImages || (set.image ? [set.image] : []))
   .slice(0, 8)
-  .map((url, index) => `<img class="set-image" src="${escapeHTML(url)}" alt="Предмет ${index + 1}" loading="lazy" onerror="this.style.display='none'">`)
+  .map((url, index) => `<img class="set-image" src="${escapeHTML(url)}" alt="Предмет ${index + 1}" loading="lazy" https://github.com/davayspat/-dota2-set-finder-app/blob/main/public%2Fapp.js>`)
   .join('');
 const image = images || '<span>Нет изображений</span>';
 
