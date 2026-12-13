@@ -142,9 +142,18 @@ function analyzeInventory(inventory, catalog) {
       id: set.id || `${set.hero || 'hero'}-${set.setName || 'set'}`,
       setName: set.setName || 'Без названия', hero: set.hero || 'Неизвестный герой',
       image: set.image || (set.items || []).find(item => typeof item === 'object' && item.image)?.image || '',
-itemImages: (set.items || [])
-  .map(item => typeof item === 'object' ? item.image : '')
-  .filter(Boolean),
+itemImages: (set.items || []).flatMap(item => {
+  const aliases = typeof item === 'string'
+    ? [item]
+    : [item.marketHashName, item.name, item.internalName, ...(item.aliases || [])].filter(Boolean);
+
+  const image = aliases
+    .flatMap(alias => matchKeys(alias))
+    .map(key => ownedImages.get(key))
+    .find(Boolean);
+
+  return image ? [image] : [];
+}),
 found, total: required.length, complete: required.length > 0 && found === required.length,
       missing: required.filter(item => !item.count).map(item => item.name),
       ownedItems: foundItems.map(item => item.name)
