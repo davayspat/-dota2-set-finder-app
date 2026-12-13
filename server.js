@@ -120,9 +120,15 @@ async function readCatalog() {
 
 function analyzeInventory(inventory, catalog) {
   const owned = new Map();
+  const ownedImages = new Map();
+
   for (const item of inventory) {
     const keys = new Set([...matchKeys(item.name), ...matchKeys(item.marketHashName)]);
-    for (const key of keys) owned.set(key, (owned.get(key) || 0) + item.amount);
+
+    for (const key of keys) {
+      owned.set(key, (owned.get(key) || 0) + item.amount);
+      if (item.icon) ownedImages.set(key, item.icon);
+    }
   }
   return catalog.map(set => {
     const required = (set.items || []).map(item => {
