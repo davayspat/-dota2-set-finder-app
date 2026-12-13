@@ -70,7 +70,7 @@ const image = images || '<span>Нет изображений</span>';
           </td>
           <td>${escapeHTML(set.hero)}</td>
           <td>${set.found}/${set.total}<br><small>${owned}</small></td>
-          <td>${image}</td>
+          <td><div class="set-images">${image}</div></td>
         </tr>`;
     }).join('');
   }
