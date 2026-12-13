@@ -1,1 +1,64 @@
 
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10131c" />
+  <title>Dota 2 Set Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">D</span>
+        <span>DOTA<span class="brand-muted">/</span>SETS</span>
+      </a>
+      <span class="top-note"><i></i> INVENTORY SCANNER</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow"><span></span> STEAM INVENTORY ANALYZER</div>
+      <h1>Найди свои<br><em>Dota 2 сеты.</em></h1>
+      <p class="lead">Вставь ссылку на Steam-профиль — мы соберём отдельные предметы в комплекты и покажем, какие сеты у тебя уже есть.</p>
+      <form id="search-form" class="search-panel">
+        <div class="input-wrap">
+          <span class="steam-icon">S</span>
+          <input id="profile" type="text" placeholder="https://steamcommunity.com/id/username или SteamID64" autocomplete="url" required>
+        </div>
+        <button id="submit" type="submit"><span>Найти сеты</span><b>↗</b></button>
+      </form>
+      <div class="hint"><span>✦</span> Инвентарь должен быть открыт для просмотра</div>
+    </section>
+    <section id="status" class="status hidden" aria-live="polite"></section>
+    <section id="results" class="results hidden">
+      <div class="results-head">
+        <div><div class="eyebrow">РЕЗУЛЬТАТ АНАЛИЗА</div><h2>Твои комплекты</h2></div>
+        <div class="result-count" id="result-count">0 сетов</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Предметов в инвентаре</span><strong id="inventory-count">—</strong></div>
+        <div class="stat"><span>Найдено комплектов</span><strong id="sets-count">—</strong></div>
+        <div class="stat"><span>Полных комплектов</span><strong id="complete-count">—</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>НАЗВАНИЕ СЕТА</th><th>ПЕРСОНАЖ</th><th>СОСТАВ</th><th>ФОТО СЕТА</th></tr></thead>
+          <tbody id="set-rows"></tbody>
+        </table>
+      </div>
+      <p class="catalog-note">Результаты зависят от каталога комплектов, подключённого к проекту. Неполные сеты показываются, если найден хотя бы один предмет.</p>
+    </section>
+    <footer>
+      <span>UNOFFICIAL COMMUNITY TOOL</span>
+      <span>Не связан с Valve или Steam</span>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
