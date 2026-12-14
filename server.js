@@ -266,6 +266,7 @@ const items = inventory.map(item => ({
   sets,
   items
 });
+}
     if (req.method === 'GET' || req.method === 'HEAD') {
       const requested = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
       const file = path.resolve(PUBLIC, `.${requested}`);
