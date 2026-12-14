@@ -256,8 +256,16 @@ const items = inventory.map(item => ({
   gems: item.gems,
   amount: item.amount
 }));
-      return json(res, 200, { steamId, inventoryCount: inventory.reduce((n, item) => n + item.amount, 0), matchedSets: sets.length, catalogCount: catalogData.sets.length, catalogUpdatedAt: catalogData.updatedAt, catalogSource: catalogData.source, sets });
-    }
+      return json(res, 200, {
+  steamId,
+  inventoryCount: inventory.reduce((n, item) => n + item.amount, 0),
+  matchedSets: sets.length,
+  catalogCount: catalogData.sets.length,
+  catalogUpdatedAt: catalogData.updatedAt,
+  catalogSource: catalogData.source,
+  sets,
+  items
+});
     if (req.method === 'GET' || req.method === 'HEAD') {
       const requested = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
       const file = path.resolve(PUBLIC, `.${requested}`);
