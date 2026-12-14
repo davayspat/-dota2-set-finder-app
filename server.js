@@ -247,6 +247,15 @@ const server = http.createServer(async (req, res) => {
       const steamId = await resolveSteamId(parsed);
       const [inventory, catalogData] = await Promise.all([getInventory(steamId), readCatalog()]);
       const sets = analyzeInventory(inventory, catalogData.sets);
+const items = inventory.map(item => ({
+  name: item.name,
+  hero: item.hero,
+  image: item.icon,
+  rarity: item.rarity,
+  marketable: item.marketable,
+  gems: item.gems,
+  amount: item.amount
+}));
       return json(res, 200, { steamId, inventoryCount: inventory.reduce((n, item) => n + item.amount, 0), matchedSets: sets.length, catalogCount: catalogData.sets.length, catalogUpdatedAt: catalogData.updatedAt, catalogSource: catalogData.source, sets });
     }
     if (req.method === 'GET' || req.method === 'HEAD') {
