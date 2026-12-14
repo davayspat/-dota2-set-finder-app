@@ -77,81 +77,81 @@ async function fetchSteamJson(url, attempt = 0) {
 
 async function getInventory(steamId) {
   const cached = inventoryCache.get(steamId);
-  if (cached && by > Date.now()) return cached.items;
+  if (cached && cached.expiresAt > Date.now()) return cached.items;
+
   const items = [];
   let cursor = null;
+
   for (let page = 0; page < 100; page++) {
     const url = new URL(`${INVENTORY_URL}/${steamId}/570/2`);
     url.searchParams.set('l', 'english');
     url.searchParams.set('count', '2000');
     if (cursor) url.searchParams.set('start_assetid', cursor);
+
     const data = await fetchSteamJson(url);
+
     if (Number(data.success) !== 1) {
       if (data.Error) throw new Error(`Steam: ${data.Error}`);
-      throw new Error('Steam не вернул инвентарь Dota 2. Проверьте настройки приватности профиля и инвентаря.');
+      throw new Error('Steam не вернул инвентарь Dota 2.');
     }
-    const descriptions = new Map((data.descriptions || []).map(d => [`${d.classid}_${d.instanceid || '0'}`, d]));
-    for (const asset of data.assets || []) {
-  const d = descriptions.get(`${asset.classid}_${asset.instanceid || '0'}`) || {};
-  const tags = (d.tags || []).map(t => ({
-    category: t.category || '',
-    name: t.localized_tag_name || '',
-    internal: t.internal_name || ''
-  }));
 
-  items.push({
-    name: d.name || '',
-    marketHashName: d.market_hash_name || '',
-    classid: String(asset.classid || ''),
-    instanceid: String(asset.instanceid || ''),
-    amount: Math.max(1, Number(asset.amount || 1)),
-    icon: d.icon_url
-      ? `https://community.cloudflare.steamstatic.com/economy/image/${d.icon_url}`
-      : '',
-    hero: tags.find(t => t.category.toLowerCase() === 'hero')?.name || '',
-    rarity: tags.find(t => t.category.toLowerCase() === 'rarity')?.name || '',
-    marketable: Number(d.marketable) === 1,
-    tradable: Number(d.tradable) === 1,
-    gems: (d.descriptions || [])
-      .map(x => String(x.value || '').replace(/<[^>]*>/g, ' ').trim())
-      .filter(x => /gem\s*:/i.test(x)),
-    tags
-  });
-}
-      const tags = (d.tags || []).map(t => ({ category: t.category || '', name: t.localized_tag_name || '', internal: t.internal_name || '' }));
+    const descriptions = new Map(
+      (data.descriptions || []).map(d => [
+        `${d.classid}_${d.instanceid || '0'}`, d
+      ])
+    );
+
+    for (const asset of data.assets || []) {
+      const d = descriptions.get(
+        `${asset.classid}_${asset.instanceid || '0'}`
+      ) || {};
+
+      const tags = (d.tags || []).map(t => ({
+        category: t.category || '',
+        name: t.localized_tag_name || '',
+        internal: t.internal_name || ''
+      }));
+
       items.push({
-  name: d.name || '',
-  marketHashName: d.market_hash_name || '',
-  classid: String(asset.classid || ''),
-  instanceid: String(asset.instanceid || ''),
-  amount: Math.max(1, Number(asset.amount || 1)),
-  icon: d.icon_url
-    ? `https://community.cloudflare.steamstatic.com/economy/image/${d.icon_url}`
-    : '',
-  hero: tags.find(t => t.category.toLowerCase() === 'hero')?.name || '',
-  rarity: tags.find(t => t.category.toLowerCase() === 'rarity')?.name || '',
-  marketable: Number(d.marketable) === 1,
-  tradable: Number(d.tradable) === 1,
-  gems: (d.descriptions || [])
-    .map(x => String(x.value || '').replace(/<[^>]*>/g, ' ').trim())
-    .filter(x => /gem\s*:/i.test(x)),
-  tags
-});
-        classid: String(asset.classid || ''), instanceid: String(asset.instanceid || ''),
+        name: d.name || '',
+        marketHashName: d.market_hash_name || '',
+        classid: String(asset.classid || ''),
+        instanceid: String(asset.instanceid || ''),
         amount: Math.max(1, Number(asset.amount || 1)),
-        icon: d.icon_url ? `https://community.cloudflare.steamstatic.com/economy/image/${d.icon_url}` : '',
+        icon: d.icon_url
+          ? `https://community.cloudflare.steamstatic.com/economy/image/${d.icon_url}`
+          : '',
+        hero: tags.find(t => t.category.toLowerCase() === 'hero')?.name || '',
+        rarity: tags.find(t => t.category.toLowerCase() === 'rarity')?.name || '',
+        marketable: Number(d.marketable) === 1,
+        tradable: Number(d.tradable) === 1,
+        gems: (d.descriptions || [])
+          .map(x => String(x.value || '').replace(/<[^>]*>/g, ' ').trim())
+          .filter(x => /gem\s*:/i.test(x)),
         tags
       });
     }
-    if (!data.more_items || !data.last_assetid) { cursor = null; break; }
+
+    if (!data.more_items || !data.last_assetid) break;
+
     cursor = String(data.last_assetid);
-    if (items.length > 200000) throw new Error('Инвентарь слишком большой для безопасной обработки.');
-    if (page === 99) throw new Error('Steam вернул слишком много страниц инвентаря. Попробуйте позже.');
+
+    if (items.length > 200000) {
+      throw new Error('Инвентарь слишком большой для безопасной обработки.');
+    }
+
+    if (page === 99) {
+      throw new Error('Steam вернул слишком много страниц инвентаря.');
+    }
   }
-  inventoryCache.set(steamId, { items, expiresAt: Date.now() + 60_000 });
+
+  inventoryCache.set(steamId, {
+    items,
+    expiresAt: Date.now() + 60_000
+  });
+
   return items;
 }
-
 async function readCatalog() {
   try {
     const raw = JSON.parse(await fs.readFile(DATA, 'utf8'));
