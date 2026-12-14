@@ -92,7 +92,32 @@ async function getInventory(steamId) {
     }
     const descriptions = new Map((data.descriptions || []).map(d => [`${d.classid}_${d.instanceid || '0'}`, d]));
     for (const asset of data.assets || []) {
-      const d = descriptions.get(`${asset.classid}_${asset.instanceid || '0'}`) || {};
+  const d = descriptions.get(`${asset.classid}_${asset.instanceid || '0'}`) || {};
+  const tags = (d.tags || []).map(t => ({
+    category: t.category || '',
+    name: t.localized_tag_name || '',
+    internal: t.internal_name || ''
+  }));
+
+  items.push({
+    name: d.name || '',
+    marketHashName: d.market_hash_name || '',
+    classid: String(asset.classid || ''),
+    instanceid: String(asset.instanceid || ''),
+    amount: Math.max(1, Number(asset.amount || 1)),
+    icon: d.icon_url
+      ? `https://community.cloudflare.steamstatic.com/economy/image/${d.icon_url}`
+      : '',
+    hero: tags.find(t => t.category.toLowerCase() === 'hero')?.name || '',
+    rarity: tags.find(t => t.category.toLowerCase() === 'rarity')?.name || '',
+    marketable: Number(d.marketable) === 1,
+    tradable: Number(d.tradable) === 1,
+    gems: (d.descriptions || [])
+      .map(x => String(x.value || '').replace(/<[^>]*>/g, ' ').trim())
+      .filter(x => /gem\s*:/i.test(x)),
+    tags
+  });
+}
       const tags = (d.tags || []).map(t => ({ category: t.category || '', name: t.localized_tag_name || '', internal: t.internal_name || '' }));
       items.push({
   name: d.name || '',
